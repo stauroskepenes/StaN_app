@@ -29,11 +29,48 @@
       border: 2px solid #ff0000;
       border-radius: 8px;
     }
+    .menu-screen {
+      max-width: 600px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-top: 20px;
+    }
+    .day-btn {
+      background-color: #1a1a1a;
+      border: 2px solid #ff0000;
+      color: #ffffff;
+      padding: 20px;
+      border-radius: 8px;
+      text-align: center;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 1.1rem;
+      transition: background 0.3s;
+    }
+    .day-btn:hover {
+      background-color: #ff0000;
+      color: #000000;
+    }
+    #workout-screen {
+      display: none;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .back-btn {
+      background-color: #333333;
+      color: #ffffff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-bottom: 20px;
+      display: inline-block;
+    }
     #data-list {
       list-style: none;
       padding: 0;
-      max-width: 600px;
-      margin: 0 auto;
     }
     .exercise-card {
       background-color: #1a1a1a;
@@ -55,21 +92,31 @@
   </style>
 </head>
 <body>
+
   <h1>StaN App</h1>
 
-  <!-- Κάρτα Προγράμματος -->
-  <div class="routine-container">
-    <img src="https://i.postimg.cc/RhfdRzhf/1797803514785.jpg" alt="Πρόγραμμα Προπόνησης StaN Fitness">
+  <!-- Αρχική οθόνη με κουμπιά ημερών -->
+  <div id="menu-screen" class="menu-screen">
+    <div class="day-btn" onclick="showWorkout('Day 1 legs')">Day 1 legs</div>
+    <div class="day-btn" onclick="showWorkout('Day 2 chest')">Day 2 chest</div>
+    <div class="day-btn" onclick="showWorkout('Day 3 back/legs')">Day 3 back/legs</div>
+    <div class="day-btn" onclick="showWorkout('Arms')">Arms</div>
   </div>
 
-  <ul id="data-list"></ul>
+  <!-- Οθόνη προβολής ασκήσεων -->
+  <div id="workout-screen">
+    <button class="back-btn" onclick="showMenu()">← Πίσω</button>
+    <ul id="data-list"></ul>
+  </div>
 
   <script>
     const supabaseUrl = 'https://jrhftvnotzazjgxbnhww.supabase.co';
     const supabaseKey = 'sb_publishable_k04ak3HTg4weaG_G_6_40w_Kk13cb_L';
     const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
 
-    async function fetchData() {
+    let allExercises = [];
+
+    async function fetchExercises() {
       const { data, error } = await supabaseClient
         .from('Exercises')
         .select('*');
@@ -78,32 +125,49 @@
         console.error('Supabase error:', error);
         return;
       }
+      allExercises = data || [];
+    }
+
+    function showWorkout(dayName) {
+      document.getElementById('menu-screen').style.display = 'none';
+      document.getElementById('workout-screen').style.display = 'block';
 
       const list = document.getElementById('data-list');
       list.innerHTML = '';
 
-      if (data) {
-        data.forEach(item => {
-          const li = document.createElement('li');
-          li.className = 'exercise-card';
-          
-          const title = document.createElement('div');
-          title.className = 'exercise-title';
-          title.textContent = item.Name || 'Άγνωστη Άσκηση';
-          
-          const details = document.createElement('div');
-          details.className = 'exercise-detail';
-          details.textContent = `Μυϊκή Ομάδα: ${item.Workout_Day || 'N/A'}`;
-          
-          li.appendChild(title);
-          li.appendChild(details);
-          list.appendChild(li);
-        });
+      const filtered = allExercises.filter(item => 
+        item.Workout_Day && item.Workout_Day.trim() === dayName
+      );
+
+      if (filtered.length === 0) {
+        list.innerHTML = '<li class="exercise-card">Δεν βρέθηκαν ασκήσεις για αυτή τη μέρα.</li>';
+        return;
       }
+
+      filtered.forEach(item => {
+        const li = document.createElement('li');
+        li.className = 'exercise-card';
+        
+        const title = document.createElement('div');
+        title.className = 'exercise-title';
+        title.textContent = item.Name || 'Άγνωστη Άσκηση';
+        
+        const details = document.createElement('div');
+        details.className = 'exercise-detail';
+        details.textContent = `Μυϊκή Ομάδα: ${item.Category || 'N/A'}`;
+        
+        li.appendChild(title);
+        li.appendChild(details);
+        list.appendChild(li);
+      });
     }
 
-    fetchData();
+    function showMenu() {
+      document.getElementById('workout-screen').style.display = 'none';
+      document.getElementById('menu-screen').style.display = 'grid';
+    }
+
+    fetchExercises();
   </script>
 </body>
 </html>
-
