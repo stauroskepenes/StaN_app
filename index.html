@@ -16,7 +16,7 @@
 
     async function fetchData() {
       const { data, error } = await supabaseClient
-        .from('exercises') // 
+        .from('Exercises') // 
         .select('*');
 
       if (error) {
