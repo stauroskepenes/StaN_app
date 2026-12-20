@@ -4,6 +4,44 @@
   <meta charset="UTF-8">
   <title>StaN Fitness</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body {
+      background-color: #0b0b0b;
+      color: #ffffff;
+      font-family: sans-serif;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      color: #ff0000;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+    #data-list {
+      list-style: none;
+      padding: 0;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .exercise-card {
+      background-color: #1a1a1a;
+      border-left: 5px solid #ff0000;
+      border-radius: 4px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+    .exercise-title {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #ff0000;
+      margin-bottom: 5px;
+    }
+    .exercise-detail {
+      font-size: 0.9rem;
+      color: #cccccc;
+    }
+  </style>
 </head>
 <body>
   <h1>StaN App</h1>
@@ -30,7 +68,18 @@
       if (data) {
         data.forEach(item => {
           const li = document.createElement('li');
-          li.textContent = JSON.stringify(item);
+          li.className = 'exercise-card';
+          
+          const title = document.createElement('div');
+          title.className = 'exercise-title';
+          title.textContent = item.Name || 'Άγνωστη Άσκηση';
+          
+          const details = document.createElement('div');
+          details.className = 'exercise-detail';
+          details.textContent = `Μυϊκή Ομάδα: ${item.Workout_Day || 'N/A'}`;
+          
+          li.appendChild(title);
+          li.appendChild(details);
           list.appendChild(li);
         });
       }
@@ -40,5 +89,3 @@
   </script>
 </body>
 </html>
-
-
