@@ -8,26 +8,35 @@
 <body>
   <h1>StaN App</h1>
   <ul id="data-list"></ul>
+
   <script>
     const supabaseUrl = 'https://jrhftvnotzazjgxbnhww.supabase.co';
     const supabaseKey = 'sb_publishable_k04ak3HTg4weaG_G_6_40w_Kk13cb_L';
+    const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
+
     async function fetchData() {
-const { data, error } = await supabase
-.from('your_table_name')
-.select('*');
-​if (data) {
-const list = document.getElementById('data-list');
-list.innerHTML
-list.innerHTML = '';
-data.forEach(item => {
-const li = document.createElement('li');
-li.textContent = JSON.stringify(item);
-list.appendChild(li);
-});
-}
-}
-​fetchData();
-    const supabase = supabase.createClient(supabaseUrl, supabaseKey);
+      const { data, error } = await supabaseClient
+        .from('exercises') // 
+        .select('*');
+
+      if (error) {
+        console.error('Supabase error:', error);
+        return;
+      }
+
+      const list = document.getElementById('data-list');
+      list.innerHTML = '';
+
+      if (data) {
+        data.forEach(item => {
+          const li = document.createElement('li');
+          li.textContent = JSON.stringify(item);
+          list.appendChild(li);
+        });
+      }
+    }
+
+    fetchData();
   </script>
 </body>
 </html>
